@@ -72,3 +72,5 @@ REPO.md
 
 # Never publish Git recovery folders
 .git.corrupt/
+
+.vercel
