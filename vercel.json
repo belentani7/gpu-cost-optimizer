@@ -1,46 +1,22 @@
 {
-  "version": 2,
-  "builds": [
+  "rewrites": [
     {
-      "src": "site/**",
-      "use": "@vercel/static"
+      "source": "/",
+      "destination": "/docs/index.html"
     },
     {
-      "src": "docs/**",
-      "use": "@vercel/static"
+      "source": "/site.css",
+      "destination": "/docs/site.css"
     },
     {
-      "src": "*.html",
-      "use": "@vercel/static"
+      "source": "/calculator.js",
+      "destination": "/docs/calculator.js"
     },
     {
-      "src": "*.css",
-      "use": "@vercel/static"
-    },
-    {
-      "src": "*.js",
-      "use": "@vercel/static"
-    },
-    {
-      "src": "assets/**",
-      "use": "@vercel/static"
-    },
-    {
-      "src": "brand/**",
-      "use": "@vercel/static"
+      "source": "/site.js",
+      "destination": "/docs/site.js"
     }
   ],
-  "routes": [
-    {
-      "src": "/",
-      "dest": "/docs/index.html"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/$1"
-    }
-  ],
-  "cleanUrls": true,
   "headers": [
     {
       "source": "/(.*)",

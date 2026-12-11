@@ -8,7 +8,11 @@ const root = path.join(__dirname, '..');
 test('Vercel serves the real static landing without a legacy build', () => {
   const config = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
   assert.equal(config.builds, undefined);
-  assert.deepEqual(config.rewrites, [{ source: '/', destination: '/docs/index.html' }]);
+  assert.deepEqual(config.rewrites[0], { source: '/', destination: '/docs/index.html' });
+  const assetRewrites = new Map(config.rewrites.slice(1).map(({ source, destination }) => [source, destination]));
+  for (const asset of ['site.css', 'calculator.js', 'site.js']) {
+    assert.equal(assetRewrites.get('/' + asset), '/docs/' + asset);
+  }
 });
 
 test('landing renders the actual offline calculator and one accessible main/footer', () => {
