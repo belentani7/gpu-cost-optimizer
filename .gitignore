@@ -74,3 +74,5 @@ REPO.md
 .git.corrupt/
 
 .vercel
+*.bak*
+*.bak-*

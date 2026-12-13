@@ -1,19 +1,19 @@
-# Onepager â€” gpu-cost-optimizer
+# Onepager — gpu-cost-optimizer
 
-## TÃ­tulo
-gpu-cost-optimizer â€” Producto del ecosistema belentani7
+## Título
+gpu-cost-optimizer — Producto del ecosistema belentani7
 
-## SubtÃ­tulo
+## Subtítulo
 Repositorio clonado convertido en producto comercial con soporte opcional y despliegue gestionado.
 
 ## Secciones
 1. Hero: gpu-cost-optimizer
 2. Problema: necesidad de entorno/producto listo para usar
-3. SoluciÃ³n: gpu-cost-optimizer con documentaciÃ³n y soporte
-4. CÃ³mo funciona: clonar, instalar, usar
-5. Planes: Base (gratis) Â· Soporte (89 â‚¬/mes) Â· Gestionado (149 â‚¬/mes) Â· ConsultorÃ­a (89 â‚¬/hora)
-6. Llamada a acciÃ³n: descargar Â· contratar soporte Â· solicitar gestiÃ³n
+3. Solución: gpu-cost-optimizer con documentación y soporte
+4. Cómo funciona: clonar, instalar, usar
+5. Planes: Base (gratis) · Soporte (89 €/mes) · Gestionado (149 €/mes) · Consultoría (89 €/hora)
+6. Llamada a acción: descargar · contratar soporte · solicitar gestión
 
 ## Promesa
-Producto funcional, cÃ³digo abierto, soporte opcional.
+Producto funcional, código abierto, soporte opcional.
 

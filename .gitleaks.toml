@@ -28,4 +28,3 @@ keywords = ["-----BEGIN"]
 description = "Permitir placeholders en docs y tests"
 paths = ['''docs/.*''', '''tests/.*''']
 regexes = ['''sk-TU_API_KEY_AQUI''', '''sk-reemplazar-con-tu-clave''', '''sk-test_''']
-
