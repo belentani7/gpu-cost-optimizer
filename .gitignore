@@ -76,3 +76,6 @@ REPO.md
 .vercel
 *.bak*
 *.bak-*
+
+# Local editor and recovery artifacts
+*.tmp
