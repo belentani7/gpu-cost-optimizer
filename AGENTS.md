@@ -1,108 +1,117 @@
-# gpu-cost-optimizer — AGENTS.md
+# AGENTS.md — Plantilla Unificada BELENTANI/NOIACORE
 
-> Repositorio del ecosistema belentani7. Adaptado automáticamente con superpowers + impeccable.
+## ¿Qué es este repositorio
 
-## Contexto del proyecto
+`_TEMPLATES` — Proyecto BELENTANI: _TEMPLATES
 
-Repositorio clonado de GitHub (belentani7/gpu-cost-optimizer). Tecnología detectada: python, has-security-md.
+**Tipo**: config (web-app | python-lib | mcp-server | webgl-experience | data-pipeline | monorepo-package | documentation)
 
-## Reglas de desarrollo
+## Stack Unificado
 
-### Protocolo spec-first
+### Frontend / WebGL
+- **TypeScript** + **React** (si aplica) / Vanilla ES Modules
+- **Vite** (dev/build) o **Next.js** (SSR)
+- **Three.js r187+** con **WebGPURenderer** → fallback **WebGL2**
+- **GSAP** para animaciones
+- **WGSL / GLSL ES 3.00** para shaders
+- **KTX2 (Basis Universal)** para texturas GPU
+- **GLB (glTF 2.0/2.1) + Meshopt/Draco** para geometría
 
-Toda modificación sigue: PRD → SRS → Design Doc → ADR → Plan → Tests GWT.
+### Backend / Python Core
+- **Python 3.12+** (3.15 preferred: lazy imports, UTF-8 default, free-threading opcional)
+- **uv** para gestión de dependencias y entornos (`uv init`, `uv add`, `uv run`)
+- **FastAPI** / **Starlette** para APIs
+- **Pydantic v2** para validación
+- **DuckDB** (analítica embebida) + **SQLite** (OLTP embebido) + **PostgreSQL + pgvector** (producción)
+- **LanceDB / Qdrant** para búsqueda vectorial (embeddings CLAP 512d)
+- **Polars / PyArrow / Apache Parquet** para Big Data columnar
+- **WebDataset (.tar.zst shards)** para datasets multimedia masivos
 
-### Impeccable (diseño frontend)
+### Audio / DSP
+- **Web Audio API** + **AudioWorklet** (hilo de audio 2.67 ms @48kHz)
+- **Opus 96 kbps** (web/streaming) + **FLAC -8** (archivo lossless)
+- **loudnorm=I=-14:TP=-1.5** (Spotify/Audio streaming standard)
+- **librosa / soundfile / pyloudnorm / ffmpeg** para procesamiento Python
+- **CLAP embeddings** (512d) para búsqueda semántica de audio
 
-Registro brand y product. Pre-ship checklist obligatoria:
-- Body text contrast >= 4.5:1
-- No muted gray on tinted backgrounds
-- Line length capped at 65-75ch
-- Display letter-spacing >= -0.04em
-- No gradient text
-- No side-stripe borders
-- No eyebrow on every section
-- No identical card grids
-- No nested cards
-- z-index semántico, nunca 999/9999
-- Animaciones con prefers-reduced-motion
-- No bounce ni elastic easing
-- Touch targets >= 44px
-- Estados vacío, error y carga diseñados
+### Agentes / MCP
+- **MCP Python SDK v2.3.0** (`MCPServer`, `mcp-types`, OTel, stdio/Streamable HTTP)
+- **Protocolo MCP 2026-07-28** (stateless, `server/discover`, MRTR, Tasks extension)
+- **Transporte**: `stdio` (local) + `streamable-http` (remoto)
+- **Servidores MCP estándar**: `filesystem-mcp`, `database-mcp`, `audio-mcp`, `graphics-mcp`, `webgl-mcp`, `agent-mcp`, `memory-mcp`, `knowledge-mcp`, `analytics-mcp`
 
-### Tokens de diseño (CANON)
+### Datos / Big Data
+- **Apache Parquet** (128 MB - 1 GB row groups, Zstd)
+- **Apache Arrow IPC** (.arrow/.feather, zero-copy Python↔Rust/C++)
+- **Zarr v3** (chunks 1-16 MB, Blosc/Zstd) para tensores/espectrogramas
+- **Safetensors** para pesos de modelos
+- **Data Lake**: Bronze (raw) → Silver (clean/Parquet) → Gold (app-ready)
 
-- Negro vacío: #05030a
-- Rojo neón: #ff073a
-- Dorado Zion: #d4af37
-- Cyan señal: #4de8e0
+### Infraestructura
+- **Node.js 20+**, **pnpm** workspaces para monorepos
+- **Docker** / **OCI** containers
+- **HTTP/3 (QUIC)**, **WebTransport**, **WebSockets**
+- **Brotli** (web) / **Zstandard** (archivos) para compresión
+- **SHA-256** content-addressable storage para deduplicación
+
+## Cómo ejecutar
+
+### Python (uv)
+```bash
+uv sync                    # Instala deps desde uv.lock
+uv run python -m _TEMPLATES  # Ejecuta módulo
+uv add paquete         # Añade dependencia
+```
+
+### Node.js (pnpm)
+```bash
+pnpm install               # Instala deps
+pnpm dev                   # Desarrollo
+pnpm build                 # Build producción
+pnpm typecheck             # TypeScript check
+pnpm lint                  # ESLint
+pnpm test                  # Tests
+```
+
+### MCP Server
+```bash
+uv run server.py           # stdio transport
+uv run server.py --transport streamable-http  # HTTP transport
+```
+
+## Despliegue
+
+- **Frontend**: Vercel / Cloudflare Pages / GitHub Pages (static export)
+- **Backend**: Railway / Fly.io / Cloudflare Workers / Docker
+- **MCP**: stdio (local) o Streamable HTTP (remoto con auth)
+- **Datos**: MinIO/S3 + DuckDB/Parquet + Qdrant/LanceDB
+
+### Checklist pre-deploy
+- [ ] Build exitoso (`pnpm build` / `uv run python -m build`)
+- [ ] Typecheck limpio (`pnpm typecheck` / `uv run pyright`)
+- [ ] Lint limpio (`pnpm lint` / `uv run ruff check`)
+- [ ] Tests pasan (`pnpm test` / `uv run pytest`)
+- [ ] gitleaks limpio (`gitleaks detect --source .`)
+- [ ] No secretos en `.env`, `.env.local`, `secrets/**`, `*.pem`, `id_rsa*`
+- [ ] Variables de entorno en User scope: `[Environment]::SetEnvironmentVariable("KEY", "val", "User")`
 
 ## Seguridad
 
-- No commitear secretos, API keys, tokens ni credenciales.
-- Ejecutar gitleaks antes de cada push.
-- CODEOWNERS: @belentani7 revisión requerida.
+- **NUNCA** commitear `.env`, claves, secretos, `*.pem`, `id_rsa*`
+- **gitleaks** en pre-commit y CI (`.gitleaks.toml` estándar)
+- Rotar claves expuestas inmediatamente (VERCEL_OIDC_TOKEN, API keys, etc.)
+- Secrets solo en variables de entorno de usuario (Windows)
+- Citar claves: nombre + últimos 4 chars máximo
+- `AGENTS.md`, `hygiene.yml`, `.cursor/rules/hygiene.mdc` obligatorios en raíz
 
-## Comandos
+## Licencia
 
-- Despliegue: copiar archivos (cero build) salvo que el repo tenga package.json o equivalent.
+MIT (código del ecosistema © Pedro Marcos Santos Belentani).
 
-## Convenciones de commit
+## Idioma de documentación
 
-`type(scope): summary` (feat, fix, docs, chore, refactor, test, perf, style).
-
-<!-- repo-forge:agents:inicio -->
-# AGENTS.md — instrucciones para agentes
-
-Cualquier agente que toque **GPU Cost Optimizer** debe:
-
-1. Leer `BIBLIA.md` y `plataforma/FICHA.md` antes de escribir.
-2. Ejecutar `python scripts/doctor.py` al empezar y al terminar.
-3. Respetar el techo de alcance: no añadir módulos que la ficha no describa.
-4. No borrar archivos, no reescribir historia, no hacer push sin pedido explícito.
-5. Declarar en el informe qué se ejecutó y qué no; lo no ejecutado no se afirma.
-
-## Comandos seguros
-
-| Comando | Efecto |
-|---|---|
-| `python scripts/doctor.py` | Solo lectura; devuelve el estado de reglas |
-| `python -m unittest discover -s tests` | Pruebas locales |
-
-<!-- repo-forge:agents -->
-<!-- repo-forge:agents:fin -->
-
+**Português > Español > English (+ Català)**
 
 ---
 
-## Stack GK aplicado (gk.txt) — especificación complementaria
-
-Este repositorio sigue el dossier `C:\Users\USER\Desktop\gk.txt` (Python 3.15 + WebGL/WebGPU + MCP + bases de datos + big data de sonido). Resumen normativo:
-
-### Frontend / WebGL
-- TypeScript / ES Modules; Three.js r187+ con WebGPURenderer -> fallback WebGL2.
-- Shaders GLSL ES 3.00 / WGSL (TSL). Texturas KTX2 (Basis Universal); geometría GLB (glTF 2.0/2.1) + Meshopt/Draco.
-- Presupuestos UHD 620: <100-150k triángulos visibles, <100 draw calls, KTX2 <=2048^2.
-
-### Backend / Python
-- Python 3.12+ (objetivo 3.15: lazy imports, UTF-8 por defecto, free-threading opcional); uv gestiona dependencias.
-- FastAPI/Starlette + Pydantic v2 en APIs; validación en frontera.
-
-### Agentes / MCP
-- MCP Python SDK v2.3.0 (MCPServer, mcp-types, OpenTelemetry); protocolo MCP 2026-07-28 stateless.
-- Transportes stdio (local) y Streamable HTTP (remoto con auth).
-
-### Datos / Big Data
-- SQLite (.db, WAL) para estado/OLTP; DuckDB (.duckdb) para analítica; PostgreSQL+pgvector en producción.
-- LanceDB/Qdrant para embeddings (CLAP 512d); Parquet (Zstd) y Arrow IPC zero-copy para intercambio columnar.
-- WebDataset (.tar shards) para datasets multimedia masivos.
-
-### Audio / DSP
-- Web Audio API + AudioWorklet (128 muestras @48 kHz); PannerNode HRTF.
-- Salida web: Opus 96 kbps (~0.7-1.4 MiB/min); archivo: FLAC (-8) desde WAV/BWF 44.1/48 kHz 24-bit.
-- Loudness: loudnorm I=-14 LUFS, TP=-1.5 dBTP (Spotify). Fórmula: bytes=sr*ch*(bits/8)*seg.
-- Python: librosa, soundfile, pyloudnorm, ffmpeg; features mel/MFCC/CLAP.
-
-### Seguridad
-- Nunca commitear .env, *.pem, id_rsa*; gitleaks obligatorio (ver hygiene.yml / .gitleaks.toml).
-- Secrets solo en variables de entorno de usuario (Windows); citar nombre + últimos 4 chars.
+*Plantilla generada por NOIACORE forge. Personalizar _TEMPLATES, Proyecto BELENTANI: _TEMPLATES, config, _TEMPLATES antes de usar.*

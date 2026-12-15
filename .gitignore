@@ -1,81 +1,136 @@
-# Generated OS metadata and reports
-._*
-__MACOSX/
-Desktop.ini
-desktop.ini
-Thumbs.db
-playwright-report/
+# .gitignore — Estándar BELENTANI/NOIACORE
+# Copiar a la raíz de cada repositorio
 
-# Python
+# ── Python ──────────────────────────────────────────────────────────────
 __pycache__/
 *.py[cod]
-*$py.class
 *.so
-.Python
-build/
-dist/
-*.egg-info/
-.eggs/
-.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.env.local
+.env.*
+*.pem
+*.key
+id_rsa*
+secrets/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.pyright_cache/
 .coverage
-coverage/
+coverage.xml
 htmlcov/
+dist/
+build/
+*.egg-info/
+pip-wheel-metadata/
+uv.lock  # NO ignorar - commitear
 
-# Virtual environments
-.venv/
-venv/
-env/
-ENV/
-env.bak/
-venv.bak/
-
-# Secrets — never commit
-.env
-.env.*
-!.env.example
-!.env.sample
-*.pem
-*.key
-*.p12
-*.pfx
-*.keystore
-*.jks
-id_rsa
-id_ed25519
-.secrets
-secrets.json
-.npmrc
-.pypirc
-.user_env
-
-# Node / frontend builds
+# ── Node.js ─────────────────────────────────────────────────────────────
 node_modules/
+dist/
+build/
 .next/
-out/
-.turbo/
-
-# Logs and OS noise
+.env
+.env.local
+.env.*
+pnpm-lock.yaml  # NO ignorar - commitear
+yarn.lock  # NO ignorar - commitear
+package-lock.json  # NO ignorar - commitear
 *.log
-.DS_Store
+npm-debug.log*
+.vercel
+.netlify
+.turbo
 
-# Editors and local AI/agent metadata (local only)
+# ── IDE / Editor ────────────────────────────────────────────────────────
 .idea/
 .vscode/
 *.swp
-.cursor/
-.aider*
-BIO.md
-REPO.md
+*.swo
+*~
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 
-# Never publish Git recovery folders
-.git.corrupt/
+# ── OS ──────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
 
-.vercel
-*.bak*
-*.bak-*
+# ── Secrets (gitleaks los detecta, pero ignorar por seguridad) ──────────
+*.pem
+*.key
+id_rsa*
+*.env*
+secrets/
+*.crt
+*.p12
+*.pfx
+*.jks
 
-# Local editor and recovery artifacts
+# ── Data / Big Data ─────────────────────────────────────────────────────
+*.parquet
+*.arrow
+*.feather
+*.lance/
+*.duckdb
+*.db
+*.sqlite
+*.sqlite3
+*.wal
+*.shm
+data/
+*.tar.zst
+*.tar.gz
+*.tar.xz
+webdataset/
+bronze/
+silver/
+gold/
+
+# ── Logs ────────────────────────────────────────────────────────────────
+*.log
+logs/
+*.out
+*.err
+
+# ── Cache ───────────────────────────────────────────────────────────────
+.cache/
+*.cache
+.eslintcache
+.stylelintcache
+.tsbuildinfo
+
+# ── Testing ─────────────────────────────────────────────────────────────
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+visual-tests/
+
+# ── Build Output ────────────────────────────────────────────────────────
+dist/
+build/
+*.min.js
+*.min.css
+*.map
+
+# ── Vendor / Offline-first ──────────────────────────────────────────────
+vendor/
+public/assets/
+public/vendor/
+
+# ── Misc ────────────────────────────────────────────────────────────────
+*.bak
+*.backup
 *.tmp
+*.temp
+*.orig
+*.rej
