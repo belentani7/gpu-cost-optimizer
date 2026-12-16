@@ -1,22 +1,8 @@
 {
-  "rewrites": [
-    {
-      "source": "/",
-      "destination": "/docs/index.html"
-    },
-    {
-      "source": "/site.css",
-      "destination": "/docs/site.css"
-    },
-    {
-      "source": "/calculator.js",
-      "destination": "/docs/calculator.js"
-    },
-    {
-      "source": "/site.js",
-      "destination": "/docs/site.js"
-    }
-  ],
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "docs",
   "headers": [
     {
       "source": "/(.*)",
