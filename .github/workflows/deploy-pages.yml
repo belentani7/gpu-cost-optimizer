@@ -7,6 +7,11 @@ on:
       - master
     paths:
       - 'docs/**'
+      - 'optimizer/**'
+      - 'tests/**'
+      - 'assets/**'
+      - 'brand/**'
+      - 'pyproject.toml'
       - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 
@@ -29,6 +34,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify Python estimator
+        run: |
+          python -m pip install -e ".[dev]"
+          python -m pytest -q
+          gpuopt profile examples/workflow.json --gpu a100
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify static publication contract
+        run: node --test tests/web-*.test.cjs
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
@@ -40,6 +60,8 @@ jobs:
           cp -R docs/. _site/
           cp -R assets brand _site/
 
+      - name: Check entry
+        run: test -s _site/index.html
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
