@@ -79,6 +79,7 @@
     workflow.resolution = [Number(byId(fields.width).value), Number(byId(fields.height).value)];
     workflow.batch_size = Number(byId(fields.batch_size).value);
     workflow.safety_checker = byId(fields.safety_checker).checked;
+    workflow.target_gpu = byId(fields.gpu).value;
     return workflow;
   }
 
