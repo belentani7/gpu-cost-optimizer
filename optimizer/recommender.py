@@ -81,7 +81,8 @@ def recommend_settings(
     if calculate_cost(gpu, baseline.total_seconds) <= target_cost:
         return workflow.copy()
 
-    vram = GPU_PRICES.get(gpu.lower().replace("-", ""), {}).get("vram_gb", 24.0)
+    gpu_info = GPU_PRICES.get(gpu.lower().replace("-", ""))
+    vram = gpu_info["vram_gb"] if gpu_info is not None else 24.0
 
     wf = workflow.copy()
     for _ in range(10):

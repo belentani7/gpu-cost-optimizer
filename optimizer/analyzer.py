@@ -90,8 +90,8 @@ def suggest_optimizations(profile: ProfileResult) -> list[Optimization]:
     Returns a list of Optimization objects with estimated savings.
     """
     optimizations: list[Optimization] = []
-    gpu_info = GPU_PRICES.get(profile.gpu.lower().replace("-", ""), {})
-    price_per_hour = gpu_info.get("price_per_hour", 1.0)
+    gpu_info = GPU_PRICES.get(profile.gpu.lower().replace("-", ""))
+    price_per_hour = gpu_info["price_per_hour"] if gpu_info is not None else 1.0
     price_per_sec = price_per_hour / 3600.0
 
     # Turbo scheduler suggestion
@@ -164,14 +164,14 @@ def analyze_workflow(workflow: dict[str, Any], gpu: str = "a100") -> CostReport:
     and computes a CostReport comparing original vs optimized costs.
     """
     original = profile_workflow(workflow, gpu=gpu)
-    gpu_info = GPU_PRICES.get(gpu.lower().replace("-", ""), {})
+    gpu_info = GPU_PRICES.get(gpu.lower().replace("-", ""))
     original_cost = calculate_cost(gpu, original.total_seconds)
 
     bottlenecks = find_bottlenecks(original)
     optimizations = suggest_optimizations(original)
 
     # Build optimized workflow
-    vram_limit = gpu_info.get("vram_gb", 24.0)
+    vram_limit = gpu_info["vram_gb"] if gpu_info is not None else 24.0
     optimized_wf = apply_all_strategies(workflow, vram_limit=vram_limit)
     optimized = profile_workflow(optimized_wf, gpu=gpu)
     optimized_cost = calculate_cost(gpu, optimized.total_seconds)

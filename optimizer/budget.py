@@ -6,8 +6,8 @@ reference only and must not be silently treated as October 2026 quotations.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
 import math
+from dataclasses import asdict, dataclass
 from typing import Any
 
 from optimizer.pricing import get_gpu_info
@@ -82,7 +82,7 @@ def quote_workflow(
     bare_gpu_usd = (runtime * jobs / 3600) * hourly
     billed_usd = billed_hours * hourly
     fits = estimated.vram_limit_gb <= float(spec["vram_gb"])
-    notes = (
+    notes: tuple[str, ...] = (
         "GPU duration and VRAM are heuristic projections, not device measurements.",
         "Hourly rate is operator supplied. Confirm current vendor pricing and billing minimums.",
         "Assumes every job incurs its own startup time and independent billing round-up.",

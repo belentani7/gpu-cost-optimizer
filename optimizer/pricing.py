@@ -3,9 +3,21 @@
 from __future__ import annotations
 
 import math
+from typing import TypedDict
+
+
+class GPUInfo(TypedDict):
+    """Especificações e custo por hora com o nome do provedor."""
+
+    price_per_hour: float
+    vram_gb: int
+    fp16_tflops: float
+    provider: str
+
+
 
 # On-demand $/hour from major cloud GPU providers (2024-2025 pricing)
-GPU_PRICES: dict[str, dict[str, float]] = {
+GPU_PRICES: dict[str, GPUInfo] = {
     # NVIDIA A100 80GB SXM
     "a100": {
         "price_per_hour": 2.21,
@@ -108,7 +120,7 @@ def calculate_cost(gpu: str, seconds: float) -> float:
     return info["price_per_hour"] * hours
 
 
-def get_gpu_info(gpu: str) -> dict[str, float]:
+def get_gpu_info(gpu: str) -> GPUInfo:
     """Get pricing and specs for a GPU.
 
     Args:
