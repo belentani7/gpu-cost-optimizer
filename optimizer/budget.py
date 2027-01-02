@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import asdict, dataclass
+from decimal import Decimal
 from typing import Any
 
 from optimizer.pricing import get_gpu_info
@@ -129,24 +130,27 @@ def rank_quotes(
     Every rate is supplied by the caller and each candidate is evaluated with
     the same per-job billing rules as :func:`quote_workflow`.
     """
-    ceiling = _amount(budget_usd, "budget_usd")
-    quotes = (
-        quote_workflow(
-            workflow,
-            gpu=gpu,
-            rate_usd_hour=rate,
-            jobs=jobs,
+    ceiling = Decimal(str(_amount(budget_usd, "budget_usd"))) * 3600
+    if not isinstance(rates, dict) or not rates:
+        raise ValueError("rates must be a non-empty mapping")
+    ranked: list[tuple[Decimal, BillingScenario]] = []
+    seen: set[str] = set()
+    for gpu, rate in rates.items():
+        if not isinstance(gpu, str) or not gpu.strip():
+            raise ValueError("GPU identifiers must be non-empty strings")
+        quote = quote_workflow(
+            workflow, gpu=gpu, rate_usd_hour=rate, jobs=jobs,
             startup_seconds=startup_seconds,
             minimum_billable_seconds=minimum_billable_seconds,
             billing_quantum_seconds=billing_quantum_seconds,
         )
-        for gpu, rate in rates.items()
-    )
-    return sorted(
-        (
-            quote
-            for quote in quotes
-            if quote.fits_vram_heuristic and quote.quoted_gpu_bill_usd <= ceiling
-        ),
-        key=lambda quote: (quote.quoted_gpu_bill_usd, quote.gpu),
-    )
+        if quote.gpu in seen:
+            raise ValueError(f"Duplicate GPU rate for {quote.gpu}")
+        seen.add(quote.gpu)
+        # Compare rate-seconds before rounding the displayed invoice.
+        cost = Decimal(str(quote.user_supplied_rate_usd_hour)) * int(
+            quote.billed_seconds_each
+        ) * quote.jobs
+        if quote.fits_vram_heuristic and cost <= ceiling:
+            ranked.append((cost, quote))
+    return [quote for _, quote in sorted(ranked, key=lambda item: (item[0], item[1].gpu))]

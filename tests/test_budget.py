@@ -140,3 +140,16 @@ def test_cli_rank_quotes_reads_explicit_rates_and_ranks(tmp_path, example_workfl
     assert result.exit_code == 0, result.output
     assert "a100:" in result.output
     assert "Offline heuristic" in result.output
+
+
+def test_rank_quotes_rejects_sub_microdollar_overrun(example_workflow):
+    assert rank_quotes(
+        example_workflow, {"a100": 3.6000003}, budget_usd=1.2,
+        jobs=20, minimum_billable_seconds=60, billing_quantum_seconds=60,
+    ) == []
+
+
+@pytest.mark.parametrize("rates", [{}, {"a100": 1.0, "A-100": 2.0}, {1: 2.0}])
+def test_rank_quotes_rejects_ambiguous_rates(example_workflow, rates):
+    with pytest.raises(ValueError):
+        rank_quotes(example_workflow, rates, budget_usd=100)
