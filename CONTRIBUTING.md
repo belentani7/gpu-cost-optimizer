@@ -40,7 +40,7 @@ matrix (Python 3.9 and 3.12) plus the web publication contract.
 ## Project conventions
 
 - **Spec-first protocol**: PRD → SRS → Design Doc → ADR → Plan → GWT tests.
-  See `docs/specs/` for a worked example.
+  See the regression tests for executable examples.
 - **Tokens and brand**: follow `brand/tokens.css` and the AGENTS.md checklist
   for frontend changes (contrast ≥ 4.5:1, touch targets ≥ 44px,
   `prefers-reduced-motion` respected, no nested cards).

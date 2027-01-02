@@ -1,8 +1,8 @@
 {
   "framework": null,
   "installCommand": "",
-  "buildCommand": "",
-  "outputDirectory": "docs",
+  "buildCommand": "node scripts/build-public-site.cjs",
+  "outputDirectory": "_site",
   "headers": [
     {
       "source": "/(.*)",

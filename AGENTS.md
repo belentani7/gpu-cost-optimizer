@@ -102,7 +102,6 @@ uv run server.py --transport streamable-http  # HTTP transport
 - Rotar claves expuestas inmediatamente (VERCEL_OIDC_TOKEN, API keys, etc.)
 - Secrets solo en variables de entorno de usuario (Windows)
 - Citar claves: nombre + últimos 4 chars máximo
-- `AGENTS.md`, `hygiene.yml`, `.cursor/rules/hygiene.mdc` obligatorios en raíz
 
 ## Licencia
 

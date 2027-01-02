@@ -93,7 +93,7 @@ No aprobar una publicación si CI no llega a ejecutar los pasos o si falla cualq
 
 ## Licencia
 
-MIT · BELENTANI / 2026
+Licencia propietaria: consulta LICENSE.
 
 <!-- repo-forge:readme:inicio -->
 ## Qué es
