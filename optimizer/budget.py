@@ -112,3 +112,41 @@ def quote_workflow(
         fits_vram_heuristic=fits,
         conditions=notes,
     )
+
+
+def rank_quotes(
+    workflow: dict[str, Any],
+    rates: dict[str, float],
+    *,
+    budget_usd: float,
+    jobs: int = 1,
+    startup_seconds: float = 0.0,
+    minimum_billable_seconds: float = 0.0,
+    billing_quantum_seconds: int = 1,
+) -> list[BillingScenario]:
+    """Return VRAM-compatible quotes under an explicit invoice ceiling.
+
+    Every rate is supplied by the caller and each candidate is evaluated with
+    the same per-job billing rules as :func:`quote_workflow`.
+    """
+    ceiling = _amount(budget_usd, "budget_usd")
+    quotes = (
+        quote_workflow(
+            workflow,
+            gpu=gpu,
+            rate_usd_hour=rate,
+            jobs=jobs,
+            startup_seconds=startup_seconds,
+            minimum_billable_seconds=minimum_billable_seconds,
+            billing_quantum_seconds=billing_quantum_seconds,
+        )
+        for gpu, rate in rates.items()
+    )
+    return sorted(
+        (
+            quote
+            for quote in quotes
+            if quote.fits_vram_heuristic and quote.quoted_gpu_bill_usd <= ceiling
+        ),
+        key=lambda quote: (quote.quoted_gpu_bill_usd, quote.gpu),
+    )

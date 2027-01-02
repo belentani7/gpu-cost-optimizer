@@ -12,7 +12,7 @@ except ImportError:
     click = None  # type: ignore[assignment]
 
 from optimizer.analyzer import analyze_workflow
-from optimizer.budget import quote_workflow
+from optimizer.budget import quote_workflow, rank_quotes
 from optimizer.pricing import GPU_PRICES, list_gpus
 from optimizer.profiler import load_workflow, profile_workflow
 from optimizer.recommender import compare_gpus, recommend_gpu, recommend_settings
@@ -206,6 +206,41 @@ if click is not None:
         click.echo(f"Heuristic VRAM fit: {'YES' if result.fits_vram_heuristic else 'NO — verify before purchasing'}")
         for warning in result.conditions:
             click.echo(f"  - {warning}")
+
+
+    @cli.command(name="rank-quotes")
+    @click.argument("workflow_path", type=click.Path(exists=True, dir_okay=False))
+    @click.option(
+        "--rates",
+        required=True,
+        type=click.Path(exists=True, dir_okay=False),
+        help="JSON mapping GPU identifiers to current USD hourly rates",
+    )
+    @click.option("--budget-usd", required=True, type=float, help="Maximum invoice cost in USD")
+    @click.option("--jobs", default=1, type=click.IntRange(min=1), show_default=True)
+    def rank_quotes_cmd(workflow_path: str, rates: str, budget_usd: float, jobs: int):
+        """Rank VRAM-compatible GPUs under an explicit invoice budget."""
+        try:
+            rate_map = json.loads(Path(rates).read_text(encoding="utf-8"))
+            if not isinstance(rate_map, dict) or not rate_map:
+                raise ValueError("rates must be a non-empty JSON object")
+            quotes = rank_quotes(
+                load_workflow(workflow_path),
+                rate_map,
+                budget_usd=budget_usd,
+                jobs=jobs,
+            )
+        except (OSError, json.JSONDecodeError, TypeError, ValueError, KeyError) as exc:
+            raise click.ClickException(str(exc)) from exc
+        if not quotes:
+            click.echo("No VRAM-compatible quote fits the supplied budget and rates.")
+            return
+        for quote in quotes:
+            click.echo(
+                f"{quote.gpu}: ${quote.quoted_gpu_bill_usd:.6f} USD, "
+                f"VRAM {quote.estimated_vram_gb:.2f}/{quote.available_vram_gb:.0f} GB"
+            )
+        click.echo("Offline heuristic. Confirm provider price and capacity before purchase.")
 
 
     @cli.command(name="list-gpus")

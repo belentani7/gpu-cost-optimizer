@@ -6,7 +6,7 @@ import json
 import pytest
 from click.testing import CliRunner
 
-from optimizer.budget import quote_workflow
+from optimizer.budget import quote_workflow, rank_quotes
 from optimizer.cli import cli
 
 
@@ -89,3 +89,54 @@ def test_cli_budget_emits_parseable_json_and_mentions_all_exclusions(tmp_path, e
     assert data["user_supplied_rate_usd_hour"] == 3.2
     assert data["quoted_gpu_bill_usd"] >= data["quoted_gpu_compute_usd"]
     assert "taxes" in " ".join(data["conditions"]).lower()
+
+
+def test_rank_quotes_forwards_billing_rules_and_respects_budget(example_workflow):
+    quotes = rank_quotes(
+        example_workflow,
+        {"a100": 3.60},
+        budget_usd=1.20,
+        jobs=20,
+        startup_seconds=45,
+        minimum_billable_seconds=60,
+        billing_quantum_seconds=60,
+    )
+
+    assert len(quotes) == 1
+    assert quotes[0].quoted_gpu_bill_usd == pytest.approx(1.20)
+    assert quotes[0].jobs == 20
+    assert quotes[0].billed_seconds_each == 60
+    assert rank_quotes(example_workflow, {"a100": 3.60}, budget_usd=1.19,
+                       jobs=20, startup_seconds=45, minimum_billable_seconds=60,
+                       billing_quantum_seconds=60) == []
+
+
+def test_rank_quotes_excludes_vram_incompatible_gpu(example_workflow):
+    too_large = {**example_workflow, "resolution": [16384, 16384]}
+
+    assert rank_quotes(too_large, {"a100": 3.60}, budget_usd=100) == []
+
+
+def test_rank_quotes_orders_by_projected_invoice(example_workflow):
+    quotes = rank_quotes(example_workflow, {"a100": 3.60, "h100": 3.60}, budget_usd=100)
+
+    assert [quote.gpu for quote in quotes] == ["h100", "a100"]
+    assert [quote.quoted_gpu_bill_usd for quote in quotes] == sorted(
+        quote.quoted_gpu_bill_usd for quote in quotes
+    )
+
+
+def test_cli_rank_quotes_reads_explicit_rates_and_ranks(tmp_path, example_workflow):
+    workflow_path = tmp_path / "sample.json"
+    rates_path = tmp_path / "rates.json"
+    workflow_path.write_text(json.dumps(example_workflow), encoding="utf-8")
+    rates_path.write_text(json.dumps({"a100": 3.20}), encoding="utf-8")
+
+    result = CliRunner().invoke(cli, [
+        "rank-quotes", str(workflow_path), "--rates", str(rates_path),
+        "--budget-usd", "100", "--jobs", "2",
+    ])
+
+    assert result.exit_code == 0, result.output
+    assert "a100:" in result.output
+    assert "Offline heuristic" in result.output
