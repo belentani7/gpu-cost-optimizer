@@ -89,3 +89,10 @@ def test_cli_budget_emits_parseable_json_and_mentions_all_exclusions(tmp_path, e
     assert data["user_supplied_rate_usd_hour"] == 3.2
     assert data["quoted_gpu_bill_usd"] >= data["quoted_gpu_compute_usd"]
     assert "taxes" in " ".join(data["conditions"]).lower()
+
+
+def test_rank_limits(example_workflow):
+    from optimizer.budget import rank_quotes
+    rates = {"a100": 3.60}
+    assert rank_quotes(example_workflow, rates, budget_usd=0) == []
+    assert len(rank_quotes(example_workflow, rates, budget_usd=100)) == 1

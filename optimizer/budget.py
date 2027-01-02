@@ -112,3 +112,13 @@ def quote_workflow(
         fits_vram_heuristic=fits,
         conditions=notes,
     )
+
+
+def rank_quotes(workflow, rates, *, budget_usd, **billing):
+    """Return feasible GPU quotes ordered by invoice total using explicit USD rates."""
+    ceiling = _amount(budget_usd, "budget_usd")
+    quotes = (quote_workflow(workflow, gpu=gpu, rate_usd_hour=rate, **billing)
+              for gpu, rate in rates.items())
+    return sorted((q for q in quotes if q.fits_vram_heuristic and
+                   q.quoted_gpu_bill_usd <= ceiling),
+                  key=lambda q: (q.quoted_gpu_bill_usd, q.gpu))
