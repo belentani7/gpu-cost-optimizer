@@ -115,42 +115,11 @@ def quote_workflow(
     )
 
 
-def rank_quotes(
-    workflow: dict[str, Any],
-    rates: dict[str, float],
-    *,
-    budget_usd: float,
-    jobs: int = 1,
-    startup_seconds: float = 0.0,
-    minimum_billable_seconds: float = 0.0,
-    billing_quantum_seconds: int = 1,
-) -> list[BillingScenario]:
-    """Return VRAM-compatible quotes under an explicit invoice ceiling.
-
-    Every rate is supplied by the caller and each candidate is evaluated with
-    the same per-job billing rules as :func:`quote_workflow`.
-    """
-    ceiling = Decimal(str(_amount(budget_usd, "budget_usd"))) * 3600
-    if not isinstance(rates, dict) or not rates:
-        raise ValueError("rates must be a non-empty mapping")
-    ranked: list[tuple[Decimal, BillingScenario]] = []
-    seen: set[str] = set()
-    for gpu, rate in rates.items():
-        if not isinstance(gpu, str) or not gpu.strip():
-            raise ValueError("GPU identifiers must be non-empty strings")
-        quote = quote_workflow(
-            workflow, gpu=gpu, rate_usd_hour=rate, jobs=jobs,
-            startup_seconds=startup_seconds,
-            minimum_billable_seconds=minimum_billable_seconds,
-            billing_quantum_seconds=billing_quantum_seconds,
-        )
-        if quote.gpu in seen:
-            raise ValueError(f"Duplicate GPU rate for {quote.gpu}")
-        seen.add(quote.gpu)
-        # Compare rate-seconds before rounding the displayed invoice.
-        cost = Decimal(str(quote.user_supplied_rate_usd_hour)) * int(
-            quote.billed_seconds_each
-        ) * quote.jobs
-        if quote.fits_vram_heuristic and cost <= ceiling:
-            ranked.append((cost, quote))
-    return [quote for _, quote in sorted(ranked, key=lambda item: (item[0], item[1].gpu))]
+def rank_quotes(workflow, rates, *, budget_usd, **billing):
+    """Return feasible GPU quotes ordered by invoice total using explicit USD rates."""
+    ceiling = _amount(budget_usd, "budget_usd")
+    quotes = (quote_workflow(workflow, gpu=gpu, rate_usd_hour=rate, **billing)
+              for gpu, rate in rates.items())
+    return sorted((q for q in quotes if q.fits_vram_heuristic and
+                   q.quoted_gpu_bill_usd <= ceiling),
+                  key=lambda q: (q.quoted_gpu_bill_usd, q.gpu))

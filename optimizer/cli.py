@@ -210,12 +210,8 @@ if click is not None:
 
     @cli.command(name="rank-quotes")
     @click.argument("workflow_path", type=click.Path(exists=True, dir_okay=False))
-    @click.option(
-        "--rates",
-        required=True,
-        type=click.Path(exists=True, dir_okay=False),
-        help="JSON mapping GPU identifiers to current USD hourly rates",
-    )
+    @click.option("--rates", required=True, type=click.Path(exists=True, dir_okay=False),
+                  help="JSON mapping GPU identifiers to current USD hourly rates")
     @click.option("--budget-usd", required=True, type=float, help="Maximum invoice cost in USD")
     @click.option("--jobs", default=1, type=click.IntRange(min=1), show_default=True)
     def rank_quotes_cmd(workflow_path: str, rates: str, budget_usd: float, jobs: int):
@@ -224,24 +220,17 @@ if click is not None:
             rate_map = json.loads(Path(rates).read_text(encoding="utf-8"))
             if not isinstance(rate_map, dict) or not rate_map:
                 raise ValueError("rates must be a non-empty JSON object")
-            quotes = rank_quotes(
-                load_workflow(workflow_path),
-                rate_map,
-                budget_usd=budget_usd,
-                jobs=jobs,
-            )
+            quotes = rank_quotes(load_workflow(workflow_path), rate_map,
+                                 budget_usd=budget_usd, jobs=jobs)
         except (OSError, json.JSONDecodeError, TypeError, ValueError, KeyError) as exc:
             raise click.ClickException(str(exc)) from exc
         if not quotes:
             click.echo("No VRAM-compatible quote fits the supplied budget and rates.")
             return
         for quote in quotes:
-            click.echo(
-                f"{quote.gpu}: ${quote.quoted_gpu_bill_usd:.6f} USD, "
-                f"VRAM {quote.estimated_vram_gb:.2f}/{quote.available_vram_gb:.0f} GB"
-            )
+            click.echo(f"{quote.gpu}: ${quote.quoted_gpu_bill_usd:.6f} USD, "
+                       f"VRAM {quote.estimated_vram_gb:.2f}/{quote.available_vram_gb:.0f} GB")
         click.echo("Offline heuristic. Confirm provider price and capacity before purchase.")
-
 
     @cli.command(name="list-gpus")
     def list_gpus_cmd():
